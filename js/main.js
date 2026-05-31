@@ -125,19 +125,44 @@
     '.reveal-up, .reveal-left, .reveal-right, .reveal-fade'
   );
 
+  function isInView(el) {
+    const rect = el.getBoundingClientRect();
+    return rect.top < window.innerHeight * 0.98 && rect.bottom > 0;
+  }
+
+  function makeVisible(el) {
+    el.classList.add('visible');
+  }
+
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
+          makeVisible(entry.target);
           revealObserver.unobserve(entry.target);
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0.05 }
   );
 
-  revealEls.forEach(el => revealObserver.observe(el));
+  // Immediately reveal elements already in viewport; observe the rest
+  revealEls.forEach(el => {
+    if (isInView(el)) {
+      makeVisible(el);
+    } else {
+      revealObserver.observe(el);
+    }
+  });
+
+  // Fallback: after full page load, catch any missed elements
+  window.addEventListener('load', () => {
+    revealEls.forEach(el => {
+      if (isInView(el) && !el.classList.contains('visible')) {
+        setTimeout(() => makeVisible(el), 50);
+      }
+    });
+  });
 
   /* ── 5. COUNTER ANIMATION ───────────────────────────────────── */
   function formatNumber(num, target) {
@@ -267,7 +292,7 @@
 
   /* ── 10. TYPED TEXT EFFECT (HERO SUBTITLE) ───────────────────── */
   const texts   = [
-    'Telugu's Largest Financial Education Platform',
+    "Telugu's Largest Financial Education Platform",
     'Your Guide to Smart Investing',
     'Building Financially Aware Communities',
     'Free Finance Education in Telugu'
