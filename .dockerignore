@@ -1,0 +1,19 @@
+# Git
+.git
+.gitignore
+
+# Root-level duplicate images (served from assets/)
+channels4_banner.jpg
+channels4_profile.jpg
+founder.jpg
+founder_image2.jpg
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+*.swp
+*.swo
